@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Комната — музыка и фокус</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--panel2:#1e232b;--line:#2a3039;--ink:#eef1f4;--mute:#8c95a3;--work:#ff6b4a;--rest:#3ecfae;--acc:var(--work)}
+body[data-mode=rest]{--acc:var(--rest)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:#111;font-weight:700;min-height:44px;transition:background .4s,transform .1s}
+button:active{transform:scale(.97)}
+button.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button.sm{padding:6px 12px;min-height:36px;font-size:14px}
+input{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px;outline:none}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h3,.big-t{font-family:Unbounded,Manrope,sans-serif}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="work">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.brand{font:700 22px Unbounded,sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px var(--acc);transition:background .4s}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#name{width:150px}#code{width:110px;text-transform:uppercase;letter-spacing:.1em}
+.live{width:9px;height:9px;border-radius:50%;background:#3ecf6e;display:inline-block;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+#rcode{font-family:Unbounded,sans-serif;letter-spacing:.12em;color:var(--acc)}
+</style>
+<header>
+  <div class="brand"><i></i>Комната</div>
+  <div class="bar" id="roombar">
+    <input id="name" placeholder="Твоё имя" maxlength="20" autocomplete="nickname">
+    <button id="create">Создать комнату</button>
+    <input id="code" placeholder="Код" maxlength="6" autocomplete="off">
+    <button id="join" class="ghost">Войти</button>
+  </div>
+  <div class="bar" id="roominfo" hidden>
+    <span class="live"></span><span id="rrole">Комната</span><b id="rcode"></b>
+    <button id="copy" class="ghost sm">Скопировать ссылку</button>
+    <button id="leave" class="ghost sm">Выйти</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;padding:24px clamp(16px,3vw,32px);max-width:1340px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.screen>div,.screen>iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen .off{visibility:hidden}
+#empty{display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);background:radial-gradient(circle at 30% 20%,#232a35,#0b0d10 70%);font-size:18px}
+#empty b{display:block;font:700 clamp(22px,3vw,32px)/1.15 Unbounded,sans-serif;color:var(--ink);margin-bottom:8px}
+.now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 8px}
+.label{font-size:13px;color:var(--mute)}
+#ntitle{font-weight:700;font-size:19px;line-height:1.3}
+.ctrls{display:flex;gap:8px;align-items:center}
+.icon{width:48px;height:48px;padding:0;border-radius:50%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-size:18px}
+.icon.big{width:60px;height:60px;background:var(--acc);color:#111;border:0;font-size:22px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid #ffcc00;border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute);margin:8px 0}
+#addf{display:flex;gap:8px;margin-top:16px}#addf input{flex:1}
+#toast{min-height:22px;font-size:14px;color:#ffb199;margin:6px 2px}
+#list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+#list li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:var(--panel);border:1px solid transparent;cursor:pointer}
+#list li:hover{border-color:var(--line)}
+#list li.on{border-color:var(--acc);background:var(--panel2)}
+#list .n{width:22px;text-align:center;color:var(--mute);font-size:14px;flex:none}
+#list img,#list .ya{width:72px;height:41px;border-radius:8px;object-fit:cover;flex:none;background:#000}
+#list .ya{display:grid;place-items:center;background:#ffcc00;color:#111;font:700 18px Unbounded,sans-serif}
+#list .ti{flex:1;line-height:1.3}
+#list .ti b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .ti small{color:var(--mute);font-size:13px}
+#list .act{display:flex;gap:2px;flex:none}
+#list .act button{background:none;color:var(--mute);padding:4px;min-height:36px;width:32px;font-weight:400}
+#list .act button:hover{color:var(--ink)}
+.hint{color:var(--mute);font-size:14px;padding:12px 2px}
+</style>
+<main>
+<section>
+  <div class="screen">
+    <div id="ytwrap"><div id="yt"></div></div>
+    <iframe id="ya" class="off" allow="clipboard-write; autoplay" title="Яндекс Музыка"></iframe>
+    <div id="empty"><div><b>Тут будет музыка</b>Вставь ссылку с YouTube или Яндекс Музыки ниже</div></div>
+  </div>
+  <div class="now">
+    <div><div class="label">Сейчас играет</div><div id="ntitle">—</div><div id="nby" class="label"></div></div>
+    <div class="ctrls">
+      <button id="sync" class="ghost sm" hidden>Синхронизировать</button>
+      <button id="prev" class="icon" aria-label="Предыдущий">&#9198;</button>
+      <button id="toggle" class="icon big" aria-label="Играть или пауза">&#9654;</button>
+      <button id="next" class="icon" aria-label="Следующий">&#9197;</button>
+    </div>
+  </div>
+  <p id="yanote" class="note" hidden>Яндекс Музыка не даёт сайтам управлять своим плеером: нажми ▶ внутри окна, а когда трек закончится — «следующий».</p>
+  <form id="addf"><input id="url" placeholder="Ссылка с YouTube или Яндекс Музыки" autocomplete="off"><button>Добавить</button></form>
+  <div id="toast"></div>
+  <ol id="list"></ol>
+  <div id="listhint" class="hint">Подходят: видео YouTube (обычные, youtu.be, shorts, music.youtube.com), а на Яндекс Музыке — трек, альбом или плейлист.</div>
+</section>
+
+<style>
+aside{display:grid;gap:20px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:500}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel2);padding:4px;border-radius:14px}
+.modes button{background:none;color:var(--mute);font-weight:600;font-size:14px;padding:8px 4px;min-height:40px}
+.modes button.on{background:var(--acc);color:#111}
+.ring{position:relative;width:min(100%,280px);aspect-ratio:1;margin:20px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .track{stroke:var(--panel2)}
+#arc{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .3s linear,stroke .4s}
+.tt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#time{font:700 clamp(44px,9vw,60px)/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+#phase{color:var(--mute);margin-top:8px;font-size:15px}
+.tctrl{display:flex;gap:8px}.tctrl #tstart{flex:1}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--mute);padding:6px 0}
+.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.cfg label{display:grid;gap:4px;color:var(--mute);font-size:13px}
+.cfg input{width:100%}
+#people{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#people li{background:var(--panel2);border-radius:99px;padding:4px 12px;font-size:14px}
+#chat{max-height:220px;overflow-y:auto;display:grid;gap:4px;font-size:14px;margin-bottom:10px}
+#chat p{margin:0;overflow-wrap:anywhere}#chat b{color:var(--acc)}
+#chat .sys{color:var(--mute);font-style:italic}
+#chatf{display:flex;gap:8px}#chatf input{flex:1}
+</style>
+<aside>
+  <section class="card">
+    <div class="modes" id="modes">
+      <button data-m="work">Работа</button><button data-m="short">Перерыв</button><button data-m="long">Длинный</button>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="90"/><circle id="arc" cx="100" cy="100" r="90" stroke-dasharray="565.49" stroke-dashoffset="0"/></svg>
+      <div class="tt"><div id="time">25:00</div><div id="phase">Работа · раунд 1</div></div>
+    </div>
+    <div class="tctrl">
+      <button id="tstart">Старт</button>
+      <button id="treset" class="ghost">Сброс</button>
+      <button id="tskip" class="ghost">Дальше</button>
+    </div>
+    <details>
+      <summary>Настройки таймера</summary>
+      <div class="cfg">
+        <label>Работа, мин<input id="c-work" type="number" min="1" max="180" inputmode="numeric"></label>
+        <label>Перерыв, мин<input id="c-short" type="number" min="1" max="60" inputmode="numeric"></label>
+        <label>Длинный перерыв, мин<input id="c-long" type="number" min="1" max="90" inputmode="numeric"></label>
+        <label>Длинный после раундов<input id="c-every" type="number" min="1" max="12" inputmode="numeric"></label>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h3>В комнате</h3>
+    <div id="solohint" class="hint" style="padding:0">Создай комнату и скинь ссылку друзьям. Плейлист, музыка, таймер и чат станут общими.</div>
+    <div id="roomblock" hidden>
+      <ul id="people"></ul>
+      <div id="chat"></div>
+      <form id="chatf"><input id="msg" placeholder="Сообщение" maxlength="200" autocomplete="off"><button class="ghost">→</button></form>
+    </div>
+  </section>
+</aside>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
