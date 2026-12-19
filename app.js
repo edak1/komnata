@@ -1,1 +1,1 @@
-document.write('<script src="app1.js"><\/script><script src="app2.js"><\/script><script src="app3.js"><\/script>');
+document.write('<script src="p1.js"><\/script><script src="p2.js"><\/script>');
