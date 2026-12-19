@@ -1,0 +1,1 @@
+document.write('<script src="app1.js"><\/script><script src="app2.js"><\/script><script src="app3.js"><\/script>');
